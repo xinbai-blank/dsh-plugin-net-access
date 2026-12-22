@@ -5,7 +5,7 @@
 # ASCII-only on purpose (PS 5.1 + cmd encoding pitfalls with Chinese text).
 param(
     [string]$ToolBin = (Join-Path $env:USERPROFILE '.dsh\netaccess-tools\bin'),
-    [string]$CurlVersion = '8.21.0_7',
+    [string]$CurlVersion = '8.24.0_4',
     [switch]$SkipDownload,
     [string[]]$DshRoots,
     [switch]$PostInstall
@@ -62,7 +62,7 @@ if ($SkipDownload) {
                 } catch { $ok = $false }
             }
             if (-not $ok) { throw "download failed - put curl.exe + curl-ca-bundle.crt into $ToolBin manually" }
-            if ($CurlVersion -eq '8.21.0_7' -and (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash -ne 'e469dcdb219d0eca9236b01c7e4bb34fe04af3d4036d350829178dc60f241ae4') {
+            if ($CurlVersion -eq '8.24.0_4' -and (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash -ne '0dde57adcdb805c3eb0a1200d944527c19c16bddc84c5465ce3efdad7b4e4064') {
                 throw 'The curl archive did not match the expected SHA-256.'
             }
 
@@ -77,11 +77,16 @@ if ($SkipDownload) {
             if ($ver -eq '' -or $vline -notmatch ("curl " + [regex]::Escape($ver))) { throw "curl version mismatch - expected $ver, got: $vline" }
             # 2) backend must NOT be Schannel (that is the whole point)
             if ($vline -match 'Schannel') { throw 'downloaded curl uses the Schannel backend - unusable in net-access; expected an OpenSSL/LibreSSL build' }
-            $binDir = Split-Path $curlExe
-            Copy-Item $curlExe (Join-Path $ToolBin 'curl.exe') -Force
-            $ca = Join-Path $binDir 'curl-ca-bundle.crt'
-            if (Test-Path $ca) { Copy-Item $ca (Join-Path $ToolBin 'curl-ca-bundle.crt') -Force }
-            else { throw 'curl-ca-bundle.crt not found inside the downloaded archive' }
+            $ca = Join-Path (Split-Path $curlExe) 'curl-ca-bundle.crt'
+            if (-not (Test-Path -LiteralPath $ca -PathType Leaf)) {
+                $ca = Join-Path $work 'curl-ca-bundle.crt'
+                Invoke-WebRequest -Uri 'https://curl.se/ca/cacert-2026-12-03.pem' -OutFile $ca -UseBasicParsing -TimeoutSec 120
+                if ((Get-FileHash -LiteralPath $ca -Algorithm SHA256).Hash -ne 'e356a5219f234da64b8589947e3a6f1ed9fc0906358c8d354d804bf3c0ff2f12') {
+                    throw 'The curl CA bundle did not match the expected SHA-256.'
+                }
+            }
+            Copy-Item -LiteralPath $ca -Destination (Join-Path $ToolBin 'curl-ca-bundle.crt') -Force
+            Copy-Item -LiteralPath $curlExe -Destination (Join-Path $ToolBin 'curl.exe') -Force
             Write-Host 'toolbox installed.'
         } finally {
             Remove-Item $work -Recurse -Force -ErrorAction SilentlyContinue
@@ -94,6 +99,6 @@ Write-Host "== [3/3] engine patch =="
 if (-not $?) { throw 'Net Access engine patch failed.' }
 
 Write-Host ""
-Write-Host 'Restart DSH and select Net Access. The npm bundle loads its preset automatically.'
+Write-Host 'Restart DSH. The curl toolbox is available in Read only and Workspace write.'
 Write-Host 'From a checkout, launch with: dsh --profile web --patch ./plugin/cordis.patch.yml'
 Write-Host 'For a custom toolbox, set DSH_NETACCESS_TOOLBIN before launching DSH.'

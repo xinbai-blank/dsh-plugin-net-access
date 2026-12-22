@@ -1,7 +1,10 @@
 {
   "name": "dsh-plugin-net-access",
-  "version": "0.3.3",
-  "dshVersion": "0.2.2-rc.5",
+  "version": "0.3.4",
+  "dshVersions": [
+    "0.2.2-rc.5",
+    "0.3.0-rc.4"
+  ],
   "recipes": [
     {
       "file": "dsh-sandbox-windows-acl/lib/runner.js",

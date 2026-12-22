@@ -126,8 +126,8 @@ foreach ($root in $roots) {
     $cli = Join-Path $root '..\..\package.json'
   }
   $metadata = Read-Text $cli | ConvertFrom-Json
-  if ($metadata.name -ne '@deepseek-ai/dsh' -or $metadata.version -ne $Manifest.dshVersion) {
-    if ($DshRoots) { $blockers += "  $root is not a DSH $($Manifest.dshVersion) installation" }
+  if ($metadata.name -ne '@deepseek-ai/dsh' -or $metadata.version -notin $Manifest.dshVersions) {
+    if ($DshRoots) { $blockers += "  $root is not a DSH $($Manifest.dshVersions -join ", ") installation" }
     continue
   }
   if (-not $DshRoots -and -not (Test-Path -LiteralPath (Join-Path $root $Manifest.recipes[0].file))) { continue }
@@ -173,7 +173,7 @@ foreach ($root in $roots) {
     }
   }
 }
-if ($matched -eq 0) { $blockers += "  no complete DSH $($Manifest.dshVersion) installation selected" }
+if ($matched -eq 0) { $blockers += "  no complete DSH $($Manifest.dshVersions -join ", ") installation selected" }
 if ($blockers.Count -gt 0) {
   Write-Host "ABORT: recipe anchors were not found - the installed DSH structure differs from what the plugin expects, or files were modified by something else. Nothing was changed. Update the plugin or report this:"
   $blockers | ForEach-Object { Write-Host $_ }

@@ -1,4 +1,4 @@
-"""Generate the rc.5 anchor recipes (runtime source text is matched exactly)."""
+"""Generate the Windows DSH anchor recipes (runtime source text is matched exactly)."""
 import json
 from pathlib import Path
 
@@ -109,7 +109,7 @@ recipes[-1]['steps'] += tuple(
             f'{indent}const configured = config.defaultPreset.get();\n{indent}const defaultPreset = configured === "net-access" ? "workspace-write" : configured ?? inferredDefault;')
     for indent in ('\t\t\t', '\t\t\t\t')
 )
-manifest = dict(name="dsh-plugin-net-access", version="0.3.3", dshVersion="0.2.2-rc.5", recipes=recipes, legacyRecipes=legacy)
+manifest = dict(name="dsh-plugin-net-access", version="0.3.4", dshVersions=["0.2.2-rc.5", "0.3.0-rc.4"], recipes=recipes, legacyRecipes=legacy)
 if __name__ == "__main__":
     import argparse
 
@@ -122,7 +122,7 @@ if __name__ == "__main__":
         if target.read_bytes().replace(b"\r\n", b"\n") != expected:
             parser.exit(1, "manifest.json is out of date; run python tools/rc5-recipes.py\n")
         package = json.loads(target.with_name("package.json").read_bytes())
-        if package["engines"]["dsh"] != manifest["dshVersion"] or package["version"] != manifest["version"]:
+        if package["engines"]["dsh"] != " || ".join(manifest["dshVersions"]) or package["version"] != manifest["version"]:
             parser.exit(1, "package.json and manifest.json disagree on version metadata\n")
     else:
         target.write_bytes(expected)

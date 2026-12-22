@@ -7,7 +7,7 @@
 
 [English](README.en.md) | 简体中文
 
-在 Windows 的 DeepSeek Harness `0.2.2-rc.5` 中，插件让 **仅可查看** 和 **工作区内修改** 使用 LibreSSL 版 `curl.exe` 访问 HTTPS。DSH 保留原生权限列表和默认值，Windows 文件写入限制和审批规则保持原样。
+在 Windows 的 DeepSeek Harness `0.2.2-rc.5` / `0.3.0-rc.4` 中，插件让 **仅可查看** 和 **工作区内修改** 使用 LibreSSL 版 `curl.exe` 访问 HTTPS。DSH 保留原生权限列表和默认值，Windows 文件写入限制和审批规则保持原样。
 
 ## 安装
 
