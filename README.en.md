@@ -7,7 +7,7 @@
 
 [简体中文](README.md) | English
 
-On Windows with DeepSeek Harness `0.2.2-rc.5`, this plugin makes LibreSSL-backed `curl.exe` available over HTTPS in **Read only** and **Workspace write**. DSH retains its stock permission choices, default, file-write protections, and approval rules.
+On Windows with DeepSeek Harness `0.2.2-rc.5` / `0.3.0-rc.4`, this plugin makes LibreSSL-backed `curl.exe` available over HTTPS in **Read only** and **Workspace write**. DSH retains its stock permission choices, default, file-write protections, and approval rules.
 
 ## Install
 
